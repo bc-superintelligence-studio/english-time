@@ -15,16 +15,16 @@ npm run piezas   # regenera las publicidades: 5 de adultos y 10 de Juniors (5 co
 
 | Qué | Archivo |
 |---|---|
-| Textos, precios, promociones, planes, modalidades (particulares y grupales), preguntas y mensajes de WhatsApp | `lib/contenido.tsx` |
-| English Time Juniors (niños), en su propia página `/juniors` (`app/juniors/page.tsx`): Club de Adelantados, fechas del reto, misiones, niveles (con sus grados), carpeta de logros, ofertas con precios, tarifa de hermanos y preguntas de los papás | `JUNIORS`, `RETO`, `MISIONES`, `NIVELES`, `CARPETA`, `OFERTAS_JUNIORS`, `HERMANOS` y `PREGUNTAS_JUNIORS` en `lib/contenido.tsx`; logo en `public/assets/juniors-logo*.webp` |
-| Aviso de Juniors en el inicio (sello que gira y mensajes que cambian, lleva a `/juniors`) | `AvisoJuniors` en `components/secciones.tsx` |
+| Textos, precios, planes, modalidades (particulares y grupales), cinta roja, preguntas y mensajes de WhatsApp | `lib/contenido.tsx` |
+| English Time Juniors (niños), en su propia página `/juniors` (`app/juniors/page.tsx`): Club de Adelantados, cómo es el reto, misiones, niveles (con sus grados), carpeta de logros, valoración gratis y preguntas de los papás (sin precios ni fechas desde que terminó Black Friday) | `JUNIORS`, `RETO`, `MISIONES`, `NIVELES`, `CARPETA` y `PREGUNTAS_JUNIORS` en `lib/contenido.tsx`; logo en `public/assets/juniors-logo*.webp` |
+| Aviso de Juniors en el inicio (anillo que gira y mensajes que cambian, lleva a `/juniors`) | `AvisoJuniors` en `components/secciones.tsx` |
 | Tasa del dólar para los precios en USD (`TRM` y `FECHA_TRM`) | `lib/contenido.tsx` y el script del final de `public/piezas/piezas.html` |
 | Países del mapa (lista de texto) | `PAISES` en `lib/contenido.tsx` |
 | Rutas y puntos del mapa | `lib/mapa.ts`, `public/assets/mapa-*.svg` (se regeneran con `scripts/generar-mapa.mjs`) |
-| Diseño de las 5 publicidades (también son las tarjetas del carrusel) | `public/piezas/piezas.html` |
+| Diseño de las 5 publicidades de Black Friday de adultos (ya no salen en la página; quedan como archivo de la campaña) | `public/piezas/piezas.html` |
 | Diseño de las publicidades de Juniors (5 de Black Friday y 5 de marca, sin precios) y de la imagen al compartir `/juniors` | `public/piezas/juniors.html` |
 | Secciones de la página | `components/secciones.tsx` |
-| Animaciones, cuenta regresiva, carrusel, barra fija (con su versión Juniors), sello de Black Friday, puntos del mapa, letras que giran, pregunta de niveles y mazo de ofertas de Juniors en el celular | `components/Interacciones.tsx` |
+| Animaciones, barra fija (con su versión Juniors), mensajes del aviso de Juniors, puntos del mapa, letras que giran y pregunta de niveles | `components/Interacciones.tsx` |
 | Estilos | `app/globals.css` |
 | Título, descripción, imagen para compartir y saludo según la hora (script del `<head>`) | `app/layout.tsx` |
 
@@ -40,7 +40,7 @@ El dominio `englishtime.com.co` apunta a GitHub Pages desde Namecheap.
 ## SEO
 
 - Metadatos, Open Graph y Twitter en `app/layout.tsx`. Las palabras clave están en `lib/seo.ts`.
-- Datos estructurados (academia, cursos con precios, promociones y preguntas frecuentes) en `lib/seo.ts`. Se insertan en la página como JSON-LD.
+- Datos estructurados (academia, cursos con precios y preguntas frecuentes) en `lib/seo.ts`. Se insertan en la página como JSON-LD.
 - `sitemap.xml`, `robots.txt`, `manifest.webmanifest` y `llms.txt` se generan desde `app/` con el mismo contenido de la página.
 - Imagen para compartir: `app/opengraph-image.png` (1200×630).
 - Para Google Search Console, define `NEXT_PUBLIC_GOOGLE_VERIFICATION` con el código que te da Google, o verifica el dominio por DNS en Namecheap.

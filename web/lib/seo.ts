@@ -1,4 +1,4 @@
-import { FIN_PROMOS, GARANTIA, HERMANOS, JUNIORS, NEGOCIO, NIVELES, OFERTAS_JUNIORS, PLANES, PREGUNTAS, PREGUNTAS_JUNIORS, RETO, SITIO, TELEFONO, WHATSAPP } from './contenido';
+import { GARANTIA, JUNIORS, NEGOCIO, NIVELES, PLANES, PREGUNTAS, PREGUNTAS_JUNIORS, RETO, SITIO, TELEFONO, WHATSAPP } from './contenido';
 
 /* Palabras clave principales: guían títulos, descripciones y datos estructurados. */
 export const SEO = {
@@ -24,7 +24,7 @@ export const SEO_JUNIORS = {
 const precio = (texto: string) => Number(texto.replace(/[^\d]/g, ''));
 const id = (fragmento: string) => `${SITIO}/#${fragmento}`;
 
-/** Grafo JSON-LD con la academia, el sitio, la página, los cursos, las promociones y las preguntas frecuentes. */
+/** Grafo JSON-LD con la academia, el sitio, la página, los cursos y las preguntas frecuentes. */
 export function datosEstructurados() {
   const organizacion = {
     '@type': ['EducationalOrganization', 'OnlineBusiness'],
@@ -50,22 +50,6 @@ export function datosEstructurados() {
       url: `https://wa.me/${WHATSAPP}`,
       availableLanguage: ['Spanish', 'English'],
     },
-    makesOffer: [
-      { nombre: 'Bootcamp Navideño de inglés para viajar', texto: '7 días de inglés para viajar con clases en vivo de 45 minutos en diciembre.', valor: '$49.000' },
-      { nombre: 'Paga un mes, estudia dos', texto: 'Pack de 8 clases al mes: pagas un mes y el segundo es gratis. Solo 5 cupos.', valor: '$480.000' },
-      { nombre: 'Plan 90: tres meses de clases con 15% de descuento', texto: 'Tres meses de clases 1 a 1 en un solo pago, desde $1.220.000.', valor: '$1.220.000' },
-      { nombre: 'Congela tu precio 2026', texto: 'Inscríbete antes del 28 de noviembre y estudia todo 2027 con la tarifa de 2026.', valor: '$480.000' },
-    ].map((o) => ({
-      '@type': 'Offer',
-      name: o.nombre,
-      description: o.texto,
-      price: precio(o.valor),
-      priceCurrency: 'COP',
-      validThrough: FIN_PROMOS,
-      availability: 'https://schema.org/LimitedAvailability',
-      url: `${SITIO}/#promociones`,
-      seller: { '@id': id('organizacion') },
-    })),
   };
 
   const sitio = {
@@ -122,23 +106,6 @@ export function datosEstructurados() {
     })),
   };
 
-  const bootcamp = {
-    '@type': 'Course',
-    '@id': id('bootcamp'),
-    name: 'Bootcamp Navideño: inglés para viajar en 7 días',
-    description: '7 días de inglés para viajar: aeropuerto, hotel y entrevista. Clases en vivo de 45 minutos por Zoom en diciembre.',
-    provider: proveedor,
-    teaches: 'Inglés para viajar',
-    url: `${SITIO}/#promociones`,
-    offers: { '@type': 'Offer', category: 'Paid', price: 49000, priceCurrency: 'COP', validThrough: FIN_PROMOS },
-    hasCourseInstance: {
-      '@type': 'CourseInstance',
-      courseMode: 'Online',
-      location: { '@type': 'VirtualLocation', url: `${SITIO}/` },
-      courseSchedule: { '@type': 'Schedule', duration: 'PT45M', repeatFrequency: 'Daily', repeatCount: 7 },
-    },
-  };
-
   // Preparaciones específicas: se toman con los mismos planes mensuales de clases 1 a 1.
   const preparacion = (fragmento: string, nombre: string, descripcion: string, ensena: string) => ({
     '@type': 'Course',
@@ -185,7 +152,7 @@ export function datosEstructurados() {
     })),
   };
 
-  return { '@context': 'https://schema.org', '@graph': [organizacion, sitio, pagina, curso, grupo, ciudadania, certificacion, bootcamp, preguntas] };
+  return { '@context': 'https://schema.org', '@graph': [organizacion, sitio, pagina, curso, grupo, ciudadania, certificacion, preguntas] };
 }
 
 /** Grafo JSON-LD de la página de English Time Juniors: la academia, la página con sus migas, el curso de niños y sus preguntas. */
@@ -218,7 +185,6 @@ export function datosJuniors() {
       ],
     },
   };
-  const [reto, vip] = OFERTAS_JUNIORS;
   const juniors = {
     '@type': 'Course',
     '@id': `${SITIO}${JUNIORS.ruta}#curso`,
@@ -229,21 +195,11 @@ export function datosJuniors() {
     teaches: 'Inglés para niños',
     audience: { '@type': 'PeopleAudience', suggestedMinAge: 8, suggestedMaxAge: 15 },
     url: `${SITIO}${JUNIORS.ruta}`,
-    offers: [
-      { '@type': 'Offer', category: 'Paid', name: reto.titulo, description: `${reto.incluye.join(' ')} ${reto.ahorro}`, price: precio(reto.precio), priceCurrency: 'COP', validThrough: FIN_PROMOS, url: `${SITIO}${JUNIORS.ruta}` },
-      { '@type': 'Offer', category: 'Paid', name: `${reto.titulo}, tarifa de hermanos o amigos (2 niños)`, price: precio(HERMANOS.precio), priceCurrency: 'COP', validThrough: FIN_PROMOS, url: `${SITIO}${JUNIORS.ruta}` },
-      { '@type': 'Offer', category: 'Paid', name: vip.titulo, description: `${vip.incluye.join(' ')} ${vip.ahorro}`, price: precio(vip.precio), priceCurrency: 'COP', validThrough: FIN_PROMOS, url: `${SITIO}${JUNIORS.ruta}` },
-    ],
     hasCourseInstance: {
       '@type': 'CourseInstance',
       courseMode: 'Online',
       location: { '@type': 'VirtualLocation', url: `${SITIO}/` },
-      startDate: RETO.inicio,
-      endDate: RETO.fin,
-      courseSchedule: {
-        '@type': 'Schedule', duration: `PT${RETO.minutos}M`, repeatFrequency: 'Weekly', byDay: ['https://schema.org/Monday', 'https://schema.org/Wednesday'],
-        startDate: RETO.inicio, endDate: RETO.fin,
-      },
+      courseSchedule: { '@type': 'Schedule', duration: `PT${RETO.minutos}M`, repeatFrequency: 'Weekly', repeatCount: 4 },
     },
   };
 

@@ -6,7 +6,7 @@ import { JUNIORS } from '@/lib/contenido';
 import { SEO_JUNIORS, datosJuniors, jsonLd } from '@/lib/seo';
 
 /* Página propia de English Time Juniors: Luis pidió que los papás vean solo lo de niños,
-   sin mezclarlo con las clases y promociones de adultos. */
+   sin mezclarlo con las clases de adultos. */
 export const metadata: Metadata = {
   title: { absolute: JUNIORS.tituloPagina },
   description: JUNIORS.descripcionPagina,

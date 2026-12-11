@@ -1,12 +1,12 @@
 import { Sprite } from '@/components/base';
-import { BarraFija, Cierre, Clases, Dia, Heroe, Mundo, Objetivos, PiePagina, Planes, Preguntas, Promociones } from '@/components/secciones';
+import { BarraFija, Cierre, Clases, Dia, Heroe, Mundo, Objetivos, PiePagina, Planes, Preguntas } from '@/components/secciones';
 import Interacciones from '@/components/Interacciones';
 import { datosEstructurados, jsonLd } from '@/lib/seo';
 
 export default function Inicio() {
   return (
     <>
-      {/* Datos estructurados: academia, cursos, precios, promociones y preguntas frecuentes para Google. */}
+      {/* Datos estructurados: academia, cursos, precios y preguntas frecuentes para Google. */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(datosEstructurados()) }} />
       <Sprite />
       <BarraFija />
@@ -17,7 +17,6 @@ export default function Inicio() {
         <Clases />
         <Objetivos />
         <Mundo />
-        <Promociones />
         <Planes />
         <Preguntas />
         <Cierre />

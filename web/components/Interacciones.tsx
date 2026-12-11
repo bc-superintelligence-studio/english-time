@@ -1,10 +1,9 @@
 'use client';
 
 import { useEffect } from 'react';
-import { FIN_PROMOS } from '@/lib/contenido';
 
-/* Toda la vida de la página: entradas al hacer scroll, cuenta regresiva, el día que cambia de color,
-   la barra fija de WhatsApp, el mazo de promociones y la sección de niños. Es la misma lógica de la landing original;
+/* Toda la vida de la página: entradas al hacer scroll, el día que cambia de color,
+   la barra fija de WhatsApp, el mapa, el aviso de Juniors y la sección de niños. Es la misma lógica de la landing original;
    trabaja sobre el HTML que ya pintó el servidor y no renderiza nada. */
 export default function Interacciones() {
   useEffect(() => {
@@ -21,14 +20,12 @@ export default function Interacciones() {
     const todos = <T extends Element = HTMLElement>(sel: string, raiz: ParentNode = document) => Array.from(raiz.querySelectorAll<T>(sel));
 
     /* 1. Entradas al hacer scroll: cada bloque se marca una sola vez cuando aparece. */
-    const deck = document.getElementById('deck');
-    const revelables = todos('.revelar, .aparece, .escena, .versus-fila, .pasos, .plan, .objetivo, .modalidad, .cierre, .deck, .juniors-logo, .jt, .mision, .nivel, .carpeta, .oferta-junior, .regla');
+    const revelables = todos('.revelar, .aparece, .escena, .versus-fila, .pasos, .plan, .objetivo, .modalidad, .cierre, .juniors-logo, .jt, .mision, .nivel, .carpeta, .oferta-junior, .regla');
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver((es) => {
         es.forEach((e) => {
           if (!e.isIntersecting) return;
           e.target.classList.add('visto');
-          if (deck && e.target === deck) { deck.classList.add('repartir'); despues(() => deck.classList.remove('repartir'), 1300); }
           io.unobserve(e.target);
         });
       }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
@@ -38,30 +35,7 @@ export default function Interacciones() {
       revelables.forEach((el) => el.classList.add('visto'));
     }
 
-    /* 2. Cuenta regresiva hasta el cierre de las promociones. */
-    const fin = new Date(FIN_PROMOS).getTime();
-    let intervalo = 0;
-    const tic = () => {
-      const ms = fin - Date.now();
-      if (ms <= 0) {
-        todos('[data-cuenta]').forEach((c) => { c.innerHTML = '<p class="cuenta-tit">Las promociones de Black Friday terminaron. Escríbele a Luis para conocer las de diciembre.</p>'; });
-        todos('[data-cuenta-corta]').forEach((c) => { c.textContent = 'ya terminaron'; });
-        return false;
-      }
-      const t: Record<string, number> = { d: Math.floor(ms / 864e5), h: Math.floor(ms % 864e5 / 36e5), m: Math.floor(ms % 36e5 / 6e4), s: Math.floor(ms % 6e4 / 1e3) };
-      todos('[data-cuenta] [data-u]').forEach((b) => {
-        const v = dos(t[b.dataset.u as string]);
-        if (b.textContent === v) return;
-        b.textContent = v;
-        if (movimiento) { b.classList.remove('tic'); void b.offsetWidth; b.classList.add('tic'); }
-      });
-      todos('[data-cuenta-corta]').forEach((c) => { c.textContent = t.d + 'd ' + dos(t.h) + 'h ' + dos(t.m) + 'm ' + dos(t.s) + 's'; });
-      return true;
-    };
-    if (tic()) intervalo = window.setInterval(() => { if (!tic()) window.clearInterval(intervalo); }, 1000);
-    limpiar.push(() => window.clearInterval(intervalo));
-
-    /* 3. Un día en inglés: cada escena cambia el color de la sección y mueve los relojes a su hora. */
+    /* 2. Un día en inglés: cada escena cambia el color de la sección y mueve los relojes a su hora. */
     const dia = document.getElementById('dia');
     let revisarDia = () => {};
     if (dia) {
@@ -130,7 +104,7 @@ export default function Interacciones() {
       limpiar.push(() => window.clearInterval(relojZonas));
     }
 
-    /* 4. Barra fija de WhatsApp: aparece cuando el primer botón de la página ([data-fija-desde]) sale de la pantalla
+    /* 3. Barra fija de WhatsApp: aparece cuando el primer botón de la página ([data-fija-desde]) sale de la pantalla
        y se esconde al llegar al cierre ([data-fija-hasta]). En la página de Juniors es la versión de niños. */
     const fija = document.getElementById('fija');
     const desde = document.querySelector('[data-fija-desde]');
@@ -155,155 +129,28 @@ export default function Interacciones() {
     limpiar.push(() => cancelAnimationFrame(cuadro));
     alScroll();
 
-    /* Cartas de los mazos (promociones de adultos y ofertas de Juniors). */
-    type Carta = HTMLElement & { _t?: number };
-    const sinTransicion = (el: HTMLElement, fn: () => void) => { el.style.transition = 'none'; fn(); void el.offsetWidth; el.style.transition = ''; };
-    /** Mueve un mazo: hacia adelante, la carta de adelante sale volando a la izquierda y vuelve al fondo;
-        hacia atrás, la carta anterior entra desde la izquierda. */
-    const volarCarta = (vieja: Carta, entra: Carta, dir: number) => {
-      if (!movimiento) return;
-      if (dir > 0) {
-        window.clearTimeout(vieja._t);
-        vieja.classList.add('sale');
-        vieja._t = window.setTimeout(() => sinTransicion(vieja, () => vieja.classList.remove('sale')), 460);
-      } else {
-        window.clearTimeout(entra._t);
-        sinTransicion(entra, () => entra.classList.add('sale'));
-        requestAnimationFrame(() => requestAnimationFrame(() => entra.classList.remove('sale')));
-      }
-    };
-
-    /* 5. Mazo de promociones: avanza solo como historias, se puede deslizar, tocar o usar con las flechas. */
-    if (deck) {
-      const cartas = todos<Carta>('.carta', deck);
-      const tabs = todos('.deck-tab', deck);
-      const paneles = todos('.deck-panel', deck);
-      const num = deck.querySelector('.deck-num') as HTMLElement;
-      const mesa = deck.querySelector('.deck-mesa') as HTMLElement;
-      const n = cartas.length;
-      let act = 0, auto = movimiento, enVista = false, encima = false;
-
-      const pintarDeck = () => {
-        cartas.forEach((c, i) => { c.dataset.o = String((i - act + n) % n); });
-        tabs.forEach((t, i) => { t.setAttribute('aria-selected', String(i === act)); t.tabIndex = i === act ? 0 : -1; });
-        paneles.forEach((p, i) => {
-          const on = i === act;
-          p.classList.toggle('activo', on);
-          p.setAttribute('aria-hidden', String(!on));
-          if (on) p.removeAttribute('inert'); else p.setAttribute('inert', '');
-        });
-        num.textContent = (act + 1) + ' / ' + n;
-      };
-      const ir = (destino: number, dir: number) => {
-        const nueva = (destino + n) % n;
-        if (nueva === act) return;
-        volarCarta(cartas[act], cartas[nueva], dir);
-        act = nueva;
-        pintarDeck();
-      };
-      limpiar.push(() => cartas.forEach((c) => window.clearTimeout(c._t)));
-      const estadoAuto = () => {
-        deck.classList.toggle('auto', auto);
-        deck.classList.toggle('pausa', !enVista || encima || document.hidden);
-      };
-      const parar = () => { if (auto) { auto = false; estadoAuto(); } };
-
-      escuchar(deck, 'animationend', ((e: AnimationEvent) => {
-        if (auto && e.animationName === 'llenar' && (e.target as Element).closest('.deck-tab') === tabs[act]) ir(act + 1, 1);
-      }) as EventListener);
-      escuchar(deck, 'mouseenter', () => { encima = true; estadoAuto(); });
-      escuchar(deck, 'mouseleave', () => { encima = false; estadoAuto(); });
-      escuchar(document, 'visibilitychange', estadoAuto);
-      if ('IntersectionObserver' in window) {
-        const vista = new IntersectionObserver((es) => { enVista = es[0].isIntersecting; estadoAuto(); }, { threshold: 0.35 });
-        vista.observe(deck);
-        limpiar.push(() => vista.disconnect());
-      }
-
-      tabs.forEach((t, i) => {
-        escuchar(t, 'click', () => { parar(); ir(i, i > act ? 1 : -1); });
-        escuchar(t, 'keydown', ((e: KeyboardEvent) => {
-          const k = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-          if (!k) return;
-          e.preventDefault(); parar(); ir(act + k, k); tabs[act].focus();
-        }) as EventListener);
-      });
-      todos('.deck-flecha', deck).forEach((b) => {
-        escuchar(b, 'click', () => { parar(); const d = Number(b.dataset.dir); ir(act + d, d); });
-      });
-
-      // Arrastrar con el dedo o el mouse; un toque en la carta de adelante abre el WhatsApp de esa promo.
-      let x0: number | null = null, dx = 0, arrastra = false, puntero: number | null = null, objetivo: Carta | null = null;
-      escuchar(mesa, 'pointerdown', ((e: PointerEvent) => {
-        if (e.button) return;
-        x0 = e.clientX; dx = 0; arrastra = false; puntero = e.pointerId; objetivo = (e.target as Element).closest('.carta');
-      }) as EventListener);
-      escuchar(mesa, 'pointermove', ((e: PointerEvent) => {
-        if (x0 === null || e.pointerId !== puntero) return;
-        dx = e.clientX - x0;
-        if (!arrastra && Math.abs(dx) > 8) {
-          arrastra = true; parar();
-          try { mesa.setPointerCapture(puntero); } catch { /* el puntero ya se soltó */ }
-          cartas[act].style.transition = 'none';
-        }
-        if (arrastra) cartas[act].style.transform = 'translateX(' + dx + 'px) rotate(' + (dx / 18) + 'deg)';
-      }) as EventListener);
-      const soltar = ((e: PointerEvent) => {
-        if (x0 === null) return;
-        x0 = null;
-        const frente = cartas[act];
-        if (!arrastra) {
-          if (e.type !== 'pointerup' || !objetivo) return;
-          const i = cartas.indexOf(objetivo);
-          if (i === act) (paneles[act].querySelector('a.btn') as HTMLAnchorElement).click();
-          else { parar(); ir(i, 1); }
-          return;
-        }
-        frente.style.transition = ''; frente.style.transform = '';
-        if (dx < -60) ir(act + 1, 1);
-        else if (dx > 60) ir(act - 1, -1);
-      }) as EventListener;
-      escuchar(mesa, 'pointerup', soltar);
-      escuchar(mesa, 'pointercancel', soltar);
-
-      pintarDeck();
-      estadoAuto();
-    }
-
-    /* 6. Sello de Black Friday (y aviso de Juniors): cambia de mensaje, gira más rápido al pasar el mouse y se inclina hacia el puntero. */
-    const sellos = todos('.sello, [data-rota]');
+    /* 4. Aviso de Juniors: cambia de mensaje cada dos segundos y su anillo gira más rápido al pasar el mouse. */
+    const avisos = todos('[data-rota]');
     if (movimiento) {
       let k = 0;
-      const cambiarOferta = window.setInterval(() => {
+      const cambiarMensaje = window.setInterval(() => {
         if (document.hidden) return;
         k++;
-        sellos.forEach((s) => {
-          const ofertas = todos('.sello-oferta, .aviso-msj', s), n = ofertas.length;
-          ofertas.forEach((o, i) => { o.classList.toggle('on', i === k % n); o.classList.toggle('sale', i === (k - 1) % n); });
+        avisos.forEach((s) => {
+          const mensajes = todos('.aviso-msj', s), n = mensajes.length;
+          mensajes.forEach((o, i) => { o.classList.toggle('on', i === k % n); o.classList.toggle('sale', i === (k - 1) % n); });
         });
       }, 2000);
-      limpiar.push(() => window.clearInterval(cambiarOferta));
-      sellos.forEach((s) => {
-        const giro = s.querySelector('.sello-giro, .aviso-anillo');
+      limpiar.push(() => window.clearInterval(cambiarMensaje));
+      avisos.forEach((s) => {
+        const giro = s.querySelector('.aviso-anillo');
         const velocidad = (v: number) => giro?.getAnimations().forEach((a) => a.updatePlaybackRate(v));
         escuchar(s, 'pointerenter', () => velocidad(5));
         escuchar(s, 'pointerleave', () => velocidad(1));
       });
-      const arte = document.querySelector('.sello-arte .sello-cuerpo') as HTMLElement | null;
-      const heroe = document.querySelector('.hero') as HTMLElement;
-      if (arte && matchMedia('(pointer: fine)').matches) {
-        escuchar(heroe, 'pointermove', ((e: PointerEvent) => {
-          const r = arte.getBoundingClientRect();
-          const x = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / 500));
-          const y = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / 500));
-          arte.style.setProperty('--ry', (x * 18).toFixed(1) + 'deg');
-          arte.style.setProperty('--rx', (-y * 18).toFixed(1) + 'deg');
-        }) as EventListener);
-        escuchar(heroe, 'pointerleave', () => { arte.style.removeProperty('--rx'); arte.style.removeProperty('--ry'); });
-      }
     }
 
-    /* 7. Mapa: un punto de luz sale de Colombia hacia cada país, y después vuelve a salir de vez en cuando. */
+    /* 5. Mapa: un punto de luz sale de Colombia hacia cada país, y después vuelve a salir de vez en cuando. */
     const mapa = document.getElementById('mapa');
     if (mapa) {
       const grupos = todos<SVGGElement>('.mapa-destino', mapa);
@@ -392,7 +239,7 @@ export default function Interacciones() {
       limpiar.push(() => window.clearTimeout(soltarFoco));
     }
 
-    /* 8. English Time Juniors: las letras del título giran al tocarlas, las figuras flotan solo
+    /* 6. English Time Juniors: las letras del título giran al tocarlas, las figuras flotan solo
        mientras la sección se ve, y la pregunta de "30 segundos en inglés" señala el grupo del niño. */
     const juniors = document.getElementById('juniors');
     if (juniors) {
@@ -434,88 +281,6 @@ export default function Interacciones() {
           }
         });
       });
-    }
-
-    /* 9. Ofertas de Juniors en el celular: un mazo como el de las promociones de adultos.
-       Se pasa deslizando, tocando la carta de atrás o con las flechas; en escritorio las tarjetas van lado a lado. */
-    const mazoJ = document.getElementById('mazo-juniors');
-    if (mazoJ) {
-      const listaJ = mazoJ.querySelector('.ofertas-juniors') as HTMLElement;
-      const cartasJ = todos<Carta>('.oferta-junior', mazoJ);
-      const numJ = mazoJ.querySelector('.deck-num') as HTMLElement;
-      const celular = matchMedia('(max-width: 700px)');
-      const nJ = cartasJ.length;
-      let actJ = 0;
-      const pintarJ = () => {
-        cartasJ.forEach((c, i) => { c.dataset.o = String((i - actJ + nJ) % nJ); });
-        numJ.textContent = (actJ + 1) + ' / ' + nJ;
-      };
-      const irJ = (destino: number, dir: number) => {
-        const nueva = (destino + nJ) % nJ;
-        if (nueva === actJ) return;
-        volarCarta(cartasJ[actJ], cartasJ[nueva], dir);
-        actJ = nueva;
-        pintarJ();
-      };
-      limpiar.push(() => cartasJ.forEach((c) => window.clearTimeout(c._t)));
-      todos('.deck-flecha', mazoJ).forEach((b) => {
-        escuchar(b, 'click', () => { const d = Number(b.dataset.dir); irJ(actJ + d, d); });
-      });
-      // Con el teclado: si el foco entra a la carta de atrás, esa carta pasa adelante.
-      escuchar(listaJ, 'focusin', ((e: FocusEvent) => {
-        if (!celular.matches) return;
-        const i = cartasJ.indexOf((e.target as Element).closest('.oferta-junior') as Carta);
-        if (i >= 0 && i !== actJ) irJ(i, 1);
-      }) as EventListener);
-
-      // Arrastrar de lado mueve la carta de adelante; un toque en la de atrás la trae. Los botones de adentro siguen funcionando.
-      let jx0: number | null = null, jy0 = 0, jdx = 0, jArrastra = false, jPuntero: number | null = null, jObjetivo: Carta | null = null, recienArrastro = false;
-      escuchar(listaJ, 'pointerdown', ((e: PointerEvent) => {
-        if (!celular.matches || e.button) return;
-        jx0 = e.clientX; jy0 = e.clientY; jdx = 0; jArrastra = false; jPuntero = e.pointerId;
-        jObjetivo = (e.target as Element).closest('.oferta-junior');
-      }) as EventListener);
-      escuchar(listaJ, 'pointermove', ((e: PointerEvent) => {
-        if (jx0 === null || e.pointerId !== jPuntero) return;
-        jdx = e.clientX - jx0;
-        if (!jArrastra && Math.abs(jdx) > 10 && Math.abs(jdx) > Math.abs(e.clientY - jy0)) {
-          jArrastra = true;
-          try { listaJ.setPointerCapture(jPuntero); } catch { /* el puntero ya se soltó */ }
-          cartasJ[actJ].style.transition = 'none';
-        }
-        if (jArrastra) cartasJ[actJ].style.transform = 'translateX(' + jdx + 'px) rotate(' + (jdx / 18) + 'deg)';
-      }) as EventListener);
-      const soltarJ = ((e: PointerEvent) => {
-        if (jx0 === null) return;
-        jx0 = null;
-        if (!jArrastra) {
-          if (e.type === 'pointerup' && jObjetivo && jObjetivo !== cartasJ[actJ]) irJ(cartasJ.indexOf(jObjetivo), 1);
-          return;
-        }
-        recienArrastro = true;
-        despues(() => { recienArrastro = false; }, 60);
-        const frente = cartasJ[actJ];
-        frente.style.transition = ''; frente.style.transform = '';
-        if (jdx < -60) irJ(actJ + 1, 1);
-        else if (jdx > 60) irJ(actJ - 1, -1);
-      }) as EventListener;
-      escuchar(listaJ, 'pointerup', soltarJ);
-      escuchar(listaJ, 'pointercancel', soltarJ);
-      // Si se arrastró, el clic que llega al soltar no abre WhatsApp.
-      escuchar(listaJ, 'click', ((e: MouseEvent) => { if (recienArrastro) { e.preventDefault(); e.stopPropagation(); } }) as EventListener, { capture: true });
-
-      // La primera vez que el mazo aparece en el celular, la carta de atrás asoma para mostrar que se puede pasar.
-      if (movimiento && 'IntersectionObserver' in window) {
-        const vistaMazo = new IntersectionObserver((es) => {
-          if (!es[0].isIntersecting || !celular.matches) return;
-          vistaMazo.disconnect();
-          despues(() => mazoJ.classList.add('asoma'), 1100);
-          despues(() => mazoJ.classList.remove('asoma'), 2500);
-        }, { threshold: 0.45 });
-        vistaMazo.observe(mazoJ);
-        limpiar.push(() => vistaMazo.disconnect());
-      }
-      pintarJ();
     }
 
     return () => {

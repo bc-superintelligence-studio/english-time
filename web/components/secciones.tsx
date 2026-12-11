@@ -2,11 +2,10 @@
 import Link from 'next/link';
 import { Fragment } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
-import { Cuenta, Icono, Medidor, Revelar, retraso } from './base';
+import { Icono, Medidor, Revelar, retraso } from './base';
 import {
-  CARPETA, CINTA, ESCENAS, FECHA_TRM, GARANTIA, HERMANOS, JUNIORS, MENSAJES, MISIONES, MODALIDADES, NIVELES, OBJETIVOS, OFERTAS_JUNIORS, PAISES, PASOS, PLANES, PREGUNTAS,
-  PREGUNTAS_JUNIORS, PROMOS,
-  RETO, TELEFONO, TELEFONO_VISIBLE, TRM, VERSUS, usd, wa,
+  CARPETA, CINTA, ESCENAS, FECHA_TRM, GARANTIA, JUNIORS, MENSAJES, MISIONES, MODALIDADES, NIVELES, OBJETIVOS, PAISES, PASOS, PLANES, PREGUNTAS,
+  PREGUNTAS_JUNIORS, RETO, TELEFONO, TELEFONO_VISIBLE, TRM, VERSUS, usd, wa,
 } from '@/lib/contenido';
 import type { IconoObjetivo } from '@/lib/contenido';
 import { MAPA } from '@/lib/mapa';
@@ -14,14 +13,14 @@ import { MAPA } from '@/lib/mapa';
 const externo = { target: '_blank', rel: 'noopener' } as const;
 
 /* ---------- barra fija de WhatsApp ----------
-   Dos versiones: la de adultos (Black Friday) en el inicio y la de English Time Juniors en su página. */
+   Dos versiones: la de adultos en el inicio y la de English Time Juniors en su página. */
 export function BarraFija({ modo = 'adultos' }: { modo?: 'adultos' | 'juniors' }) {
   if (modo === 'juniors') {
     return (
       <div className="fija modo-juniors" id="fija" aria-hidden="true" inert>
         <div className="wrap fija-in fija-juniors">
           <img src="/assets/juniors-logo-280.webp" alt="" width={280} height={192} loading="lazy" />
-          <p className="fija-cuenta"><span>Reto de 4 semanas</span><b>{OFERTAS_JUNIORS[0].precio}</b></p>
+          <p className="fija-texto"><span>{JUNIORS.club}</span><b>Grupos por nivel</b></p>
           <a className="btn btn-juniors" href={wa(JUNIORS.barraFija)} {...externo}><Icono id="wa" /><span>Valoración gratis<span className="solo-escritorio"> de 15 minutos</span></span></a>
         </div>
       </div>
@@ -31,8 +30,8 @@ export function BarraFija({ modo = 'adultos' }: { modo?: 'adultos' | 'juniors' }
     <div className="fija" id="fija" aria-hidden="true" inert>
       <div className="wrap fija-in fija-adultos">
         <img src="/assets/logo-claro.webp" alt="" width={260} height={188} />
-        <p className="fija-cuenta"><span className="pill">Black Friday</span><span><span className="solo-escritorio">Las promociones terminan en</span><span className="solo-movil">Promos de Black Friday</span></span><b data-cuenta-corta="">22 días</b></p>
-        <a className="btn btn-rojo btn-brillo" href={wa(MENSAJES.barraFija)} {...externo}><Icono id="wa" /><span>Escribirle a Luis<span className="solo-escritorio"> por WhatsApp</span></span></a>
+        <p className="fija-texto"><span className="pill">Por Zoom</span><span>Clases de inglés en vivo</span><b>desde cualquier país</b></p>
+        <a className="btn btn-rojo btn-brillo" href={wa(MENSAJES.general)} {...externo}><Icono id="wa" /><span>Escribirle a Luis<span className="solo-escritorio"> por WhatsApp</span></span></a>
       </div>
     </div>
   );
@@ -42,50 +41,11 @@ export function BarraFija({ modo = 'adultos' }: { modo?: 'adultos' | 'juniors' }
 function Cinta() {
   const items = [...CINTA, ...CINTA];
   return (
-    <a className="cinta" href="#promociones" aria-label="Ver las cuatro promociones de Black Friday">
+    <a className="cinta" href="#planes" aria-label="Ver las clases y los planes">
       <span className="cinta-pista" aria-hidden="true">
         {items.map((item, i) => (
           <span className="ci" key={i}>{item.texto}{item.destacado && <b>{item.destacado}</b>}<svg><use href="#reloj-logo" /></svg></span>
         ))}
-      </span>
-    </a>
-  );
-}
-
-/* Sello de Black Friday: gira, cambia de promoción cada dos segundos, se inclina hacia el puntero y lleva a las promociones. */
-const RAYOS = Array.from({ length: 48 }, (_, i) => {
-  const a = (i / 48) * Math.PI * 2, r = i % 2 ? 90 : 99;
-  return `${(100 + r * Math.sin(a)).toFixed(1)} ${(100 - r * Math.cos(a)).toFixed(1)}`;
-}).join(' ');
-const OFERTAS_SELLO: { grande: string; chica: string }[] = [
-  { grande: '2×1', chica: 'paga 1 mes' },
-  { grande: '15%', chica: 'menos, Plan 90' },
-  { grande: '$49 mil', chica: 'Bootcamp' },
-  { grande: '2026', chica: 'precio congelado' },
-];
-
-function Sello({ lugar }: { lugar: 'barra' | 'arte' }) {
-  const anillo = `sello-anillo-${lugar}`;
-  return (
-    <a className={`sello sello-${lugar}`} href="#promociones" aria-label="Black Friday: ver las cuatro promociones, válidas hasta el 28 de noviembre">
-      <span className="sello-cuerpo">
-        {/* El anillo gira como capa propia (transform en el <svg>): el navegador no lo vuelve a pintar en cada cuadro. */}
-        <svg className="sello-giro" viewBox="0 0 200 200" aria-hidden="true">
-          <defs><path id={anillo} d="M100 100m-66 0a66 66 0 1 1 132 0a66 66 0 1 1-132 0" /></defs>
-          <polygon points={RAYOS} fill="#000" />
-          <text className="sello-texto">
-            <textPath href={`#${anillo}`} textLength="408">{lugar === 'arte' ? 'BLACK FRIDAY ✦ HASTA EL 28 DE NOVIEMBRE ✦ ' : 'BLACK FRIDAY ✦ BLACK FRIDAY ✦ '}</textPath>
-          </text>
-        </svg>
-        <svg className="sello-centro" viewBox="0 0 200 200" aria-hidden="true">
-          <circle cx="100" cy="100" r="54" fill="#D4111F" />
-          <circle cx="100" cy="100" r="49" fill="none" stroke="#fff" strokeOpacity=".45" strokeWidth="1.2" strokeDasharray="2 4" />
-        </svg>
-        <span className="sello-ofertas" aria-hidden="true">
-          {OFERTAS_SELLO.map((o, i) => (
-            <span className={i === 0 ? 'sello-oferta on' : 'sello-oferta'} key={o.grande}><b>{o.grande}</b><small>{o.chica}</small></span>
-          ))}
-        </span>
       </span>
     </a>
   );
@@ -103,9 +63,9 @@ function Saludo() {
   );
 }
 
-/* Aviso para papás (Luis: "que gire y diga English Time Juniors, que gire y diga Black Friday o ¿es para tu niño?").
-   El logo de Juniors va en un sello con un anillo de texto que gira, los mensajes cambian cada dos segundos
-   (los mueve el mismo código del sello de Black Friday), el aviso salta de vez en cuando y lleva a /juniors. */
+/* Aviso para papás (Luis: "que gire y diga English Time Juniors, ¿es para tu niño?").
+   El logo de Juniors va en un sello con un anillo de texto que gira, los mensajes cambian cada dos segundos,
+   el aviso salta de vez en cuando y lleva a /juniors. */
 /** Colores del logo de Juniors, letra por letra (aviso del inicio y título del Club). */
 const COLORES_LETRAS = ['#FFC400', '#2DBE4E', '#F0242C', '#FFC400', '#19A7E0', '#2DBE4E', '#F0242C'];
 const MENSAJES_AVISO: { grande: string; chica: ReactNode }[] = [
@@ -115,7 +75,7 @@ const MENSAJES_AVISO: { grande: string; chica: ReactNode }[] = [
       <span style={{ '--i': i, '--c': COLORES_LETRAS[i % COLORES_LETRAS.length] } as CSSProperties} key={i}>{l}</span>
     ))}</span></>,
   },
-  { grande: 'Black Friday Kids', chica: '4 clases particulares por el precio de 3' },
+  { grande: 'Inglés sin miedo al colegio', chica: 'Clases en vivo por Zoom, por nivel' },
   { grande: 'Club de Adelantados', chica: 'Reto de 4 semanas en vacaciones' },
 ];
 
@@ -125,7 +85,7 @@ function AvisoJuniors() {
       <span className="ir-juniors-sello" aria-hidden="true">
         <svg className="aviso-anillo" viewBox="0 0 100 100">
           <defs><path id="aviso-anillo" d="M50 50m-41 0a41 41 0 1 1 82 0a41 41 0 1 1-82 0" /></defs>
-          <text><textPath href="#aviso-anillo" textLength="252">ENGLISH TIME JUNIORS ✦ BLACK FRIDAY ✦ </textPath></text>
+          <text><textPath href="#aviso-anillo" textLength="252">ENGLISH TIME JUNIORS ✦ PARA NIÑOS ✦ </textPath></text>
         </svg>
         <img src="/assets/juniors-logo-280.webp" alt="" width={280} height={192} />
       </span>
@@ -144,7 +104,6 @@ export function Heroe() {
       <div className="wrap barra">
         <img className="logo-hero" src="/assets/logo-claro-hd.webp" srcSet="/assets/logo-claro.webp 260w, /assets/logo-claro-hd.webp 480w" sizes="(max-width: 700px) 106px, 160px"
           alt="English Time: easy, fast, fun!" width={480} height={346} fetchPriority="high" />
-        <Sello lugar="barra" />
         <a className="btn btn-borde" href={wa(MENSAJES.general)} {...externo}>Escribir por WhatsApp</a>
       </div>
 
@@ -155,12 +114,10 @@ export function Heroe() {
           <p className="lead aparece" style={retraso('.75s')}>Sin traductor, sin pena y sin quedarte callado. Baja y vívelo hora por hora: así cambia tu vida cuando por fin hablas inglés.</p>
           <div className="acciones aparece" style={retraso('.95s')} data-fija-desde="">
             <a className="btn btn-rojo btn-brillo" href={wa(MENSAJES.general)} {...externo}><Icono id="wa" />Escribirle a Luis por WhatsApp</a>
-            <Cuenta />
           </div>
         </div>
         <div className="hero-arte">
           <Medidor />
-          <Sello lugar="arte" />
         </div>
       </div>
 
@@ -356,70 +313,6 @@ export function Mundo() {
   );
 }
 
-/* ---------- promociones: mazo de tarjetas ---------- */
-export function Promociones() {
-  return (
-    <section className="seccion" id="promociones" aria-labelledby="t-promos">
-      <div className="wrap">
-        <div className="encabezado">
-          <Revelar id="t-promos">Empieza antes del 28 de noviembre y paga menos.</Revelar>
-          <p className="aparece" style={retraso('.3s')}>Cuatro promociones de Black Friday, cada una para un momento distinto. Pasa las tarjetas, escoge la tuya y escríbele a Luis con un toque: el mensaje ya va escrito.</p>
-        </div>
-
-        <div className="deck" id="deck">
-          <div className="deck-tabs" role="tablist" aria-label="Promociones de Black Friday">
-            {PROMOS.map((p, i) => (
-              <button className="deck-tab" role="tab" id={`tab-${i}`} aria-controls={`panel-${i}`} aria-selected={i === 0} tabIndex={i === 0 ? undefined : -1} key={p.pieza}>
-                <span className="progreso"><i /></span><b>{p.tab}</b><span className="tab-precio">{p.tabDetalle}</span>
-              </button>
-            ))}
-          </div>
-
-          <div className="deck-cuerpo">
-            <div className="deck-zona">
-              <div className="deck-mesa">
-                {PROMOS.map((p, i) => (
-                  <figure className="carta" data-o={i} style={{ '--fondo': p.fondo } as CSSProperties} key={p.pieza}>
-                    <iframe src={`/piezas/piezas.html?p=${p.pieza}`} title={p.tituloPieza} loading="lazy" scrolling="no" tabIndex={-1} aria-hidden="true" />
-                  </figure>
-                ))}
-              </div>
-              <div className="deck-controles">
-                <button className="deck-flecha" data-dir="-1" aria-label="Promoción anterior"><Icono id="izq" /></button>
-                <span className="deck-num" aria-hidden="true">1 / 4</span>
-                <button className="deck-flecha" data-dir="1" aria-label="Siguiente promoción"><Icono id="der" /></button>
-                <span className="deck-pista">Desliza las tarjetas</span>
-              </div>
-            </div>
-
-            <div className="deck-paneles">
-              {PROMOS.map((p, i) => (
-                <div className={i === 0 ? 'deck-panel activo' : 'deck-panel'} role="tabpanel" id={`panel-${i}`} aria-labelledby={`tab-${i}`}
-                  aria-hidden={i === 0 ? undefined : true} inert={i === 0 ? undefined : true} key={p.pieza}>
-                  <span className="chip">{p.chip}</span>
-                  <h3>{p.titulo}</h3>
-                  <p className="precio">{p.precio}<small>COP {p.precioNota}</small></p>
-                  <p className="precio-usd">≈ {usd(p.precio)}</p>
-                  <p className="texto">{p.texto}</p>
-                  <a className="btn btn-rojo btn-brillo" href={wa(p.mensaje)} {...externo}><Icono id="wa" />{p.boton}</a>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="regalo aparece">
-          <div>
-            <h3>¿Es para regalar?</h3>
-            <p>El Bootcamp y cualquier plan se pueden regalar esta Navidad.</p>
-          </div>
-          <a className="btn btn-noche" href={wa(MENSAJES.regalo)} {...externo}><Icono id="wa" />Regalar clases</a>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 /* ---------- garantía: las clases personalizadas se reprograman ---------- */
 function Garantia() {
   return (
@@ -467,7 +360,9 @@ export function Planes() {
               </span>
               <h3>{m.titulo}</h3>
               <p>{m.texto}</p>
-              <p className="modalidad-precio"><span>Desde</span> <b>{m.precio}</b> <span>{m.detalle}</span> <span className="usd">≈ {usd(m.precio)}</span></p>
+              {m.precio
+                ? <p className="modalidad-precio"><span>Desde</span> <b>{m.precio}</b> <span>{m.detalle}</span> <span className="usd">≈ {usd(m.precio)}</span></p>
+                : <p className="modalidad-precio"><span>{m.detalle}</span></p>}
               {m.mensaje
                 ? <a className="enlace-wa" href={wa(m.mensaje)} {...externo}><Icono id="wa" />{m.boton}</a>
                 : <a className="enlace-wa" href="#planes-particulares">{m.boton}</a>}
@@ -486,6 +381,13 @@ export function Planes() {
           ))}
         </div>
         <Garantia />
+        <div className="regalo aparece">
+          <div>
+            <h3>¿Es para regalar?</h3>
+            <p>Cualquier plan se puede regalar esta Navidad.</p>
+          </div>
+          <a className="btn btn-noche" href={wa(MENSAJES.regalo)} {...externo}><Icono id="wa" />Regalar clases</a>
+        </div>
         <p className="nota">Precios en pesos colombianos (COP). Los valores en dólares son aproximados, con la TRM del {FECHA_TRM} (${Math.round(TRM).toLocaleString('es-CO')} por dólar). Pagas por Nequi, Daviplata, Davivienda o Bold; si estás fuera de Colombia, Luis te indica cómo pagar desde tu país.</p>
       </div>
     </section>
@@ -571,11 +473,6 @@ export function Juniors() {
             </h1>
             <p className="juniors-lema" aria-hidden="true">{JUNIORS.lema}</p>
             <p className="juniors-texto aparece">{JUNIORS.texto}</p>
-            <p className="juniors-atajos aparece" style={retraso('.1s')}>
-              {OFERTAS_JUNIORS.map((o) => (
-                <a href="#ofertas" key={o.id} className={`atajo-${o.id}`}>{o.id === 'reto' ? 'Reto de 4 semanas' : 'Kids VIP, 4 por 3'}: <b>{o.precio}</b></a>
-              ))}
-            </p>
             <a className="btn btn-juniors aparece" style={retraso('.2s')} href={wa(JUNIORS.valoracion)} {...externo} data-fija-desde=""><Icono id="wa" />Agendar la valoración gratis de 15 minutos</a>
           </div>
 
@@ -595,8 +492,8 @@ export function Juniors() {
           </div>
         </div>
 
-        {/* Las ofertas van justo después de la presentación: Luis pidió que el papá encuentre rápido lo que se le ofrece. */}
-        <div className="juniors-pie" id="ofertas">
+        {/* Después de Black Friday no hay precios en la página: la carpeta de logros y la valoración gratis, que es la puerta de entrada. */}
+        <div className="juniors-pie">
           <div className="carpeta">
             <svg className="carpeta-icono" viewBox="0 0 64 52" aria-hidden="true">
               <path d="M4 10a4 4 0 0 1 4-4h14l6 6h28a4 4 0 0 1 4 4v28a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#FFC400" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" />
@@ -609,45 +506,17 @@ export function Juniors() {
             <p className="carpeta-nota">No pagas horas de clase: te llevas resultados que puedes ver.</p>
           </div>
 
-          {/* En el celular las ofertas son un mazo de cartas apiladas (como las promociones de adultos): se deslizan, se tocan o se pasan con las flechas. */}
-          <div className="ofertas-zona" id="mazo-juniors">
-            <h2 className="oculto">Ofertas de English Time Juniors</h2>
-            <ul className="ofertas-juniors">
-              {OFERTAS_JUNIORS.map((o, i) => {
-                const [numero, ...resto] = o.sello.split(' ');
-                return (
-                  <li className={`oferta-junior oferta-${o.id}`} data-o={i} key={o.id}>
-                    <span className="oferta-sello" aria-hidden="true"><b>{numero}</b>{resto.join(' ')}</span>
-                    <span className="chip-junior">{o.chip}</span>
-                    <h3>{o.titulo}</h3>
-                    <p className="oferta-precio">
-                      <b>{o.precio}<small> COP</small></b>
-                      {o.tachado && <s><span className="oculto">Antes </span>{o.tachado}</s>}
-                    </p>
-                    <p className="oferta-nota">≈ {usd(o.precio)} {o.precioNota}. {o.ahorro}</p>
-                    <ul className="oferta-incluye">{o.incluye.map((t) => <li key={t}>{t}</li>)}</ul>
-                    <p className="oferta-cupos">
-                      <span className="asientos" aria-hidden="true">
-                        {Array.from({ length: o.cupos }, (_, i) => <i style={{ '--i': i } as CSSProperties} key={i} />)}
-                      </span>
-                      {o.cuposTexto}
-                    </p>
-                    {o.id === 'reto' && (
-                      <a className="oferta-hermanos" href={wa(HERMANOS.mensaje)} {...externo}>
-                        <Icono id="wa" /><span><b>¿Son dos?</b> {HERMANOS.texto}</span>
-                      </a>
-                    )}
-                    <a className="btn btn-juniors" href={wa(o.mensaje)} {...externo}><Icono id="wa" />{o.boton}</a>
-                  </li>
-                );
-              })}
+          <div className="oferta-junior valoracion-junior" id="valoracion">
+            <span className="oferta-sello" aria-hidden="true"><b>15</b>min</span>
+            <span className="chip-junior">Gratis</span>
+            <h2>Valoración de 15 minutos por Zoom</h2>
+            <p>Escuchamos a tu hijo, te decimos en qué grupo queda y te contamos cuándo empieza el próximo reto y cuánto cuesta.</p>
+            <ul className="oferta-incluye">
+              <li>{RETO.clases} clases en vivo de {RETO.minutos} minutos, {RETO.frecuencia}.</li>
+              <li>Grupos de máximo {JUNIORS.cuposPorNivel} niños de su mismo nivel.</li>
+              <li>En vacaciones, para calendario A y B.</li>
             </ul>
-            <div className="deck-controles mazo-controles">
-              <button className="deck-flecha" data-dir="-1" aria-label="Oferta anterior"><Icono id="izq" /></button>
-              <span className="deck-num" aria-hidden="true">1 / {OFERTAS_JUNIORS.length}</span>
-              <button className="deck-flecha" data-dir="1" aria-label="Siguiente oferta"><Icono id="der" /></button>
-              <span className="deck-pista">Desliza las tarjetas</span>
-            </div>
+            <a className="btn btn-juniors" href={wa(JUNIORS.valoracion)} {...externo}><Icono id="wa" />Agendar la valoración gratis</a>
           </div>
         </div>
 
@@ -709,7 +578,6 @@ export function Cierre() {
       <div className="wrap">
         <Revelar id="t-cierre">Dentro de un año vas a desear haber empezado hoy.</Revelar>
         <p className="aparece" style={retraso('.4s')}>Escríbele a Luis y empieza esta semana. Te responde él mismo, por WhatsApp.</p>
-        <Cuenta className="aparece" style={retraso('.55s')} />
         <a className="btn btn-rojo btn-brillo aparece" style={retraso('.7s')} href={wa(MENSAJES.general)} {...externo}><Icono id="wa" />Escribirle a Luis por WhatsApp</a>
         <p className="numero">O guarda el número: <a href={`tel:${TELEFONO}`}>{TELEFONO_VISIBLE}</a></p>
       </div>

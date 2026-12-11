@@ -76,19 +76,4 @@ export function Revelar({ as: Etiqueta = 'h2', id, style, tema, children }: { as
   );
 }
 
-/** Cuenta regresiva en cajas; los números los pone Interacciones cada segundo. */
-export function Cuenta({ className = '', style }: { className?: string; style?: CSSProperties }) {
-  return (
-    <div className={`cuenta${className ? ' ' + className : ''}`} style={style} data-cuenta="">
-      <p className="cuenta-tit">Las promociones terminan en</p>
-      <div className="cajas" role="timer" aria-label="Tiempo que falta para el cierre de las promociones">
-        <span className="caja"><b data-u="d">--</b><small>días</small></span>
-        <span className="caja"><b data-u="h">--</b><small>horas</small></span>
-        <span className="caja"><b data-u="m">--</b><small>min</small></span>
-        <span className="caja"><b data-u="s">--</b><small>seg</small></span>
-      </div>
-    </div>
-  );
-}
-
 export type ConHijos = { children?: ReactNode };
